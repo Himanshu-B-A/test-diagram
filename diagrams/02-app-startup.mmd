@@ -1,0 +1,21 @@
+flowchart TD
+  A[User opens app] --> B[main.tsx loads]
+  B --> C[ThemeProvider + BrowserRouter]
+  C --> D[App.tsx → AuthProvider]
+  D --> E{Which route?}
+
+  E -->|/login| F[LoginPage]
+  E -->|other| G{User in jjmmc-erp-auth?}
+  G -->|No| H[Redirect → /login]
+  G -->|Yes| I[AppLayout + page]
+
+  I --> J[First getData / useData]
+  J --> K[Load from localStorage]
+  K -->|empty| L[buildSeed → save]
+  K -->|exists| M[Parse + repair]
+  L --> N[hydrateFromFirebase]
+  M --> N
+
+  N --> O{VITE_FIREBASE_* set?}
+  O -->|No| P[localStorage only]
+  O -->|Yes| Q[Firestore hydrate — see diagram 5]

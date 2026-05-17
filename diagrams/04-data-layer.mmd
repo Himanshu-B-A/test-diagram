@@ -1,0 +1,38 @@
+flowchart TD
+  subgraph Read["Read path"]
+    R1[getData / useData]
+    R2[In-memory cache]
+    R3[localStorage jjmmc-erp-data-v7]
+    R1 --> R2
+    R2 -.->|on every write| R3
+  end
+
+  subgraph Hydrate["Boot: doHydrate once"]
+    H1{Local dirty flag?}
+    H2[Push local → Firestore first]
+    H3[loadFromFirestore]
+    H4{Firestore empty?}
+    H5[seedFirestore from local]
+    H6[Merge remote into cache]
+    H7[Notify UI subscribers]
+
+    H1 -->|Yes| H2 --> H3
+    H1 -->|No| H3
+    H3 --> H4
+    H4 -->|Yes| H5
+    H4 -->|No| H6 --> H7
+  end
+
+  subgraph Write["Write path"]
+    W1[Page calls setData]
+    W2[Update cache + localStorage]
+    W3[Mark dirty flag]
+    W4[Notify subscribers]
+    W5[Debounce 250ms → mirror]
+    W6[Diff sync to Firestore]
+
+    W1 --> W2 --> W3 --> W4 --> W5 --> W6
+  end
+
+  R1 --> Hydrate
+  W1 --> Read

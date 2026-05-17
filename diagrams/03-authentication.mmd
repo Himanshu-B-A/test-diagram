@@ -1,0 +1,34 @@
+flowchart TD
+  subgraph Login["LoginPage"]
+    A1[Quick role demo OR email/password]
+    A2[loginByEmail / login role]
+  end
+
+  subgraph AuthCtx["AuthContext"]
+    B1[Find user in getData.users]
+    B2{Match found?}
+    B3[Save user → jjmmc-erp-auth]
+    B4[Subscribe store → sync profile]
+    B5[logout → clear session]
+  end
+
+  subgraph Guard["Protected routes"]
+    C1{user exists?}
+    C2[AppLayout + pages]
+    C3[Navigate /login]
+  end
+
+  A1 --> A2 --> B1 --> B2
+  B2 -->|No| Err[Show error message]
+  B2 -->|Yes| B3 --> C1
+  C1 -->|Yes| C2
+  C1 -->|No| C3
+
+  C2 --> D[DashboardRouter by role]
+  D --> D1[admin]
+  D --> D2[principal]
+  D --> D3[hod]
+  D --> D4[faculty]
+  D --> D5[student]
+  D --> D6[parent]
+  D --> D7[storekeeper → /store]

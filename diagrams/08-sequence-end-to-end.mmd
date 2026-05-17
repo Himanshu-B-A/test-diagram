@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  participant U as User
+  participant UI as React UI
+  participant Auth as AuthContext
+  participant Store as data/store
+  participant LS as localStorage
+  participant FS as Firestore
+
+  U->>UI: Open application
+  UI->>Store: getData()
+  Store->>LS: Load jjmmc-erp-data-v7
+  Store->>FS: hydrateFromFirebase (background)
+
+  alt Firebase configured
+    FS-->>Store: Return collections
+    Store->>LS: Merge and save
+    Store-->>UI: Notify subscribers
+  else Not configured
+    Store-->>UI: Use local seed only
+  end
+
+  U->>UI: Login with email / password
+  UI->>Auth: loginByEmail()
+  Auth->>Store: Find user in users[]
+  Auth->>LS: Save jjmmc-erp-auth
+  UI->>UI: Protected route → AppLayout
+
+  U->>UI: Edit data (student, fee, etc.)
+  UI->>Store: setData(updater)
+  Store->>LS: Persist + mark dirty
+  Store-->>UI: Re-render via subscribe
+  Store->>FS: Debounced diff sync
+
+  U->>UI: Logout
+  Auth->>LS: Clear auth session

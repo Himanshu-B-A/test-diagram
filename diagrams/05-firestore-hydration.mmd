@@ -1,0 +1,14 @@
+flowchart TD
+  Start[doHydrate starts] --> Dirty{Local dirty?}
+  Dirty -->|Yes| Flush[syncFirestoreCollections local]
+  Flush -->|fail| Stop[Keep local only — stop]
+  Flush -->|ok| Load
+  Dirty -->|No| Load[loadFromFirestore]
+
+  Load --> Empty{Any documents?}
+  Empty -->|No| Seed[seedFirestore from local]
+  Empty -->|Yes| Merge[merged = local + remote]
+  Merge --> Save[Save localStorage + refresh UI]
+  Save --> Demo{Demo accounts broken?}
+  Demo -->|Yes| Repair[repairDemoAccounts]
+  Demo -->|No| Done[Hydration complete]

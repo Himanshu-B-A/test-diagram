@@ -1,0 +1,9 @@
+flowchart LR
+  UI[UI setData] --> Cache[Memory + localStorage]
+  Cache --> Debounce[Wait 250ms]
+  Debounce --> Wait[Wait boot hydrate done]
+  Wait --> Diff[Compare doc IDs\nJSON hash per collection]
+  Diff --> Batch[Firestore batches\nmax 400 ops]
+  Batch --> FS[(Firestore)]
+
+  TabClose[Tab close / refresh] --> Flush[Flush pending mirror]

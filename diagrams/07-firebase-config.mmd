@@ -1,0 +1,9 @@
+flowchart TD
+  Env[".env file\nVITE_FIREBASE_*"] --> Vite[Vite dev / build]
+  Vite --> Config["firebase/config.ts"]
+  Config --> Check{apiKey + projectId + appId?}
+  Check -->|Missing| Offline[localStorage-only mode]
+  Check -->|OK| Init[initializeApp + Firestore\nIndexedDB offline cache]
+  Init --> DB[(db handle)]
+  DB --> FS[Firestore project: jjmmc-demo]
+  FS -.-> Note1[Owner Gmail: Firebase Console → Users]

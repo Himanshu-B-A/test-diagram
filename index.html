@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JJMMC ERP — Architecture Diagrams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-50: #fff7ed;
+      --brand-100: #ffedd5;
+      --brand-500: #f97316;
+      --brand-600: #ea580c;
+      --brand-700: #c2410c;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--slate-900) 0%, #1c1917 50%, #292524 100%);
+      color: #fff;
+      padding: 3rem 1.5rem 4rem;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(249, 115, 22, 0.2);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      color: #fdba74;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      max-width: 42rem;
+      margin: 0 auto;
+      color: #94a3b8;
+      font-size: 1.05rem;
+    }
+    .toc-wrap {
+      max-width: 56rem;
+      margin: -2rem auto 0;
+      padding: 0 1.25rem;
+    }
+    .toc {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+    }
+    .toc h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-600);
+      margin-bottom: 0.75rem;
+    }
+    .toc ol {
+      list-style: none;
+      display: grid;
+      gap: 0.35rem;
+    }
+    @media (min-width: 640px) {
+      .toc ol { grid-template-columns: 1fr 1fr; }
+    }
+    .toc a {
+      color: var(--brand-700);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .toc a:hover { text-decoration: underline; }
+    main {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .diagram-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 1.25rem;
+      margin-bottom: 2.5rem;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+    .diagram-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .diagram-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      background: var(--brand-100);
+      color: var(--brand-700);
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .diagram-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .diagram-header .explain {
+      font-size: 0.95rem;
+      color: var(--slate-600);
+      margin-top: 0.35rem;
+      max-width: 36rem;
+    }
+    .diagram-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      border: 1px solid var(--slate-200);
+      color: var(--slate-800);
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--slate-50); }
+    .btn-primary {
+      background: var(--brand-600);
+      border-color: var(--brand-600);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--brand-700); }
+    .diagram-body {
+      padding: 1.25rem;
+      overflow-x: auto;
+      background: #fafafa;
+    }
+    .diagram-body img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+    .diagram-body .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+    .diagram-body .mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .key-points {
+      padding: 1rem 1.5rem 1.25rem;
+      background: var(--brand-50);
+      border-top: 1px solid var(--brand-100);
+    }
+    .key-points h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-700);
+      margin-bottom: 0.5rem;
+    }
+    .key-points ul {
+      margin-left: 1.15rem;
+      font-size: 0.9rem;
+      color: var(--slate-600);
+    }
+    .key-points li { margin-bottom: 0.25rem; }
+    .sequence-card .diagram-body { min-height: 420px; }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--slate-600);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--slate-200);
+    }
+    .print-hint {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--slate-600);
+      margin-bottom: 2rem;
+    }
+    @media print {
+      .hero, .toc-wrap, .diagram-actions, .print-hint, footer { display: none; }
+      .diagram-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-badge">JJMMC Medical College ERP</div>
+    <h1>System Architecture Diagrams</h1>
+    <p>Visual guide for app startup, login, data storage, Firebase sync, and the full user journey — easy to present or share.</p>
+  </header>
+
+  <nav class="toc-wrap" aria-label="Diagram index">
+    <div class="toc">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#d1">1. High-level architecture</a></li>
+        <li><a href="#d2">2. App startup flow</a></li>
+        <li><a href="#d3">3. Authentication flow</a></li>
+        <li><a href="#d4">4. Data layer (read / write / hydrate)</a></li>
+        <li><a href="#d5">5. Firestore hydration</a></li>
+        <li><a href="#d6">6. Write mirror to cloud</a></li>
+        <li><a href="#d7">7. Firebase configuration</a></li>
+        <li><a href="#d8">8. Sequence — end-to-end journey</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+    <p class="print-hint">Open PNG/SVG files in <code>docs/diagrams/images/</code> · Regenerate with <code>npm run diagrams</code> · Print this page (Ctrl+P) for a PDF deck.</p>
+
+    <!-- Diagram 1 -->
+    <article class="diagram-card" id="d1">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">1</span>
+          <h2>High-level architecture</h2>
+          <p class="explain">How the React app, local storage, and optional Firestore fit together. Auth is separate from Firebase Auth.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/01-high-level-architecture.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/01-high-level-architecture.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/01-high-level-architecture.png" alt="High-level architecture" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">
+flowchart TB
+  subgraph Browser["Browser — React + Vite"]
+    Main["main.tsx"]
+    App["App.tsx"]
+    Pages["Pages"]
+    Auth["AuthContext"]
+    Store["data/store"]
+    LS[("localStorage")]
+  end
+  subgraph Firebase["Firebase optional"]
+    Config["config.ts"]
+    FS[("Firestore jjmmc-demo")]
+  end
+  Main --> App --> Auth & Pages
+  Pages --> Store --> LS
+  Store --> Config --> FS
+  Store <-->|sync| FS
+        </pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>All ERP data lives in <strong>store.ts</strong> first; Firestore is a mirror.</li>
+          <li>Login session is stored in <strong>jjmmc-erp-auth</strong>, not Firebase Auth.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 2 -->
+    <article class="diagram-card" id="d2">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">2</span>
+          <h2>App startup flow</h2>
+          <p class="explain">What happens from opening the URL until the user sees login or the dashboard.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/02-app-startup.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/02-app-startup.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/02-app-startup.png" alt="App startup" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">flowchart TD
+  A[Open app] --> B[Router + AuthProvider]
+  B --> C{Route /login?}
+  C -->|other| D{Session in localStorage?}
+  D -->|No| E[/login]
+  D -->|Yes| F[AppLayout]
+  F --> G[getData → hydrate Firestore]</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>App boots instantly from <strong>localStorage</strong> before cloud data arrives.</li>
+          <li>Firestore hydration runs in the <strong>background</strong> on first data read.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 3 -->
+    <article class="diagram-card" id="d3">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">3</span>
+          <h2>Authentication flow</h2>
+          <p class="explain">Demo role buttons or email/password login; role-based dashboard and sidebar.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/03-authentication.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/03-authentication.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/03-authentication.png" alt="Authentication" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">flowchart TD
+  L[LoginPage] --> F[Find user in store]
+  F --> G{Valid?}
+  G -->|Yes| S[Save session]
+  S --> P[Protected routes]
+  P --> R[Dashboard by role]</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>7 roles: admin, principal, hod, faculty, student, parent, storekeeper.</li>
+          <li>Storekeeper lands on <strong>/store</strong> instead of a dashboard widget.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 4 -->
+    <article class="diagram-card" id="d4">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">4</span>
+          <h2>Data layer — read, write, hydrate</h2>
+          <p class="explain">Central pattern: every page uses getData / setData; changes sync to Firestore when configured.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/04-data-layer.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/04-data-layer.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/04-data-layer.png" alt="Data layer" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">flowchart TD
+  R[getData] --> C[Cache]
+  W[setData] --> C --> LS[localStorage]
+  W --> M[Mirror to Firestore]</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li><strong>27+ collections</strong> sync: users, students, faculty, fees, attendance, store, LMS, etc.</li>
+          <li>Only <strong>changed documents</strong> are pushed (diff sync), not the full database each time.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 5 -->
+    <article class="diagram-card" id="d5">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">5</span>
+          <h2>Firestore hydration</h2>
+          <p class="explain">First cloud sync: push unsaved local edits, then pull remote data or seed empty Firestore.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/05-firestore-hydration.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/05-firestore-hydration.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/05-firestore-hydration.png" alt="Firestore hydration" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">flowchart TD
+  S[doHydrate] --> D{Dirty local?}
+  D -->|Yes| P[Push local first]
+  D -->|No| L[Load remote]
+  L --> E{Empty?}
+  E -->|Yes| Seed[Seed Firestore]
+  E -->|No| Merge[Merge into UI]</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>Dirty flag prevents losing offline edits after a crash or refresh.</li>
+          <li>Demo accounts auto-repair if remote data corrupted them.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 6 -->
+    <article class="diagram-card" id="d6">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">6</span>
+          <h2>Write mirror to cloud</h2>
+          <p class="explain">After each edit, changes debounce 250ms then batch-write only diffs to Firestore.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/06-write-mirror.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/06-write-mirror.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/06-write-mirror.png" alt="Write mirror" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">flowchart LR
+  UI[setData] --> D[250ms debounce]
+  D --> Diff[Hash compare]
+  Diff --> FS[(Firestore)]</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>Tab close triggers an immediate flush so edits are not lost.</li>
+          <li>Batches capped at <strong>400 operations</strong> per Firestore batch.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 7 -->
+    <article class="diagram-card" id="d7">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">7</span>
+          <h2>Firebase configuration</h2>
+          <p class="explain">How .env variables connect to the jjmmc-demo project. Owner Gmail is only visible in Firebase Console.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/07-firebase-config.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/07-firebase-config.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/07-firebase-config.png" alt="Firebase config" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">flowchart TD
+  ENV[.env VITE_FIREBASE_*] --> CFG[config.ts]
+  CFG --> OK{Configured?}
+  OK -->|Yes| FS[Firestore]
+  OK -->|No| LOC[localStorage only]</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>Project ID: <strong>jjmmc-demo</strong> (from your local .env).</li>
+          <li>Missing env vars = app still works offline with seed data.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Diagram 8 Sequence -->
+    <article class="diagram-card sequence-card" id="d8">
+      <div class="diagram-header">
+        <div>
+          <span class="diagram-num">8</span>
+          <h2>Sequence diagram — end-to-end journey</h2>
+          <p class="explain">Step-by-step timeline: open app → load data → login → edit → logout. Best for explaining to stakeholders.</p>
+        </div>
+        <div class="diagram-actions">
+          <a class="btn btn-primary" href="diagrams/images/08-sequence-end-to-end.png" download>Download PNG</a>
+          <a class="btn" href="diagrams/images/08-sequence-end-to-end.svg" download>Download SVG</a>
+        </div>
+      </div>
+      <div class="diagram-body">
+        <img src="diagrams/images/08-sequence-end-to-end.png" alt="Sequence diagram" width="900" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <pre class="mermaid" style="display:none">sequenceDiagram
+  participant U as User
+  participant UI as React UI
+  participant Auth as AuthContext
+  participant Store as store
+  participant LS as localStorage
+  participant FS as Firestore
+  U->>UI: Open app
+  UI->>Store: getData
+  Store->>FS: hydrate
+  U->>UI: Login
+  UI->>Auth: loginByEmail
+  U->>UI: Edit record
+  UI->>Store: setData
+  Store->>FS: sync</pre>
+      </div>
+      <div class="key-points">
+        <h3>Key points</h3>
+        <ul>
+          <li>Numbered steps show exact order of operations.</li>
+          <li>Firebase branch is optional — app works without it.</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    JJMMC ERP Architecture · Source: <code>docs/diagrams/*.mmd</code> · Images: <code>docs/diagrams/images/</code>
+  </footer>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.esm.min.mjs'
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#fff7ed',
+        primaryTextColor: '#431407',
+        primaryBorderColor: '#ea580c',
+        lineColor: '#c2410c',
+        fontFamily: 'DM Sans, system-ui, sans-serif',
+      },
+    })
+    document.querySelectorAll('img[onerror]').forEach((img) => {
+      img.addEventListener('error', async () => {
+        const pre = img.nextElementSibling
+        if (!pre?.classList.contains('mermaid')) return
+        pre.style.display = 'flex'
+        const { svg } = await mermaid.render('mmd-' + Math.random().toString(36).slice(2), pre.textContent)
+        pre.outerHTML = `<div class="mermaid">${svg}</div>`
+      }, { once: true })
+      if (!img.complete || img.naturalWidth === 0) img.dispatchEvent(new Event('error'))
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph Browser["Browser — React + Vite"]
+    Main["main.tsx\nThemeProvider + Router"]
+    App["App.tsx\nAuthProvider + Routes"]
+    Pages["Pages\nAdmissions, Students, …"]
+    Auth["AuthContext\njjmmc-erp-auth"]
+    Store["data/store.ts\njjmmc-erp-data-v7"]
+    LS[("localStorage")]
+  end
+
+  subgraph Firebase["Firebase — optional"]
+    Config["config.ts\nVITE_FIREBASE_*"]
+    FS[("Firestore\njjmmc-demo")]
+  end
+
+  Main --> App
+  App --> Auth
+  App --> Pages
+  Pages --> Store
+  Pages --> Auth
+  Auth --> LS
+  Store --> LS
+  Store --> Config
+  Config --> FS
+  Store <-->|hydrate + diff sync| FS
